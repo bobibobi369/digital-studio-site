@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Premium digital studio za QR menije, brend shop sajtove i sajtove za uslužne biznise." />
+  <title>PIXORA Studio — Premium digitalna rešenja</title>
+  <style>
+:root {
+  --bg: #05060c;
+  --bg-2: #090b16;
+  --text: #f8f3ea;
+  --muted: rgba(248, 243, 234, .68);
+  --line: rgba(255, 255, 255, .12);
+  --purple: #9c4dff;
+  --pink: #ff4fa3;
+  --blue: #4d93ff;
+  --gold: #f7bf5b;
+  --green: #2ff0a0;
+  --glass: rgba(12, 14, 28, .64);
+  --shadow: 0 40px 120px rgba(0, 0, 0, .55);
+  --radius: 28px;
+  --max: 1440px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 65% 10%, rgba(156, 77, 255, .24), transparent 32%),
+              radial-gradient(circle at 18% 22%, rgba(247, 191, 91, .12), transparent 26%),
+              linear-gradient(180deg, #05060c 0%, #080914 45%, #03040a 100%);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+body.nav-open { overflow: hidden; }
+
+a { color: inherit; text-decoration: none; }
+img, svg { max-width: 100%; }
+
+#auroraCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  opacity: .78;
+}
+.noise {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: .17;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+}
+.cursor-glow {
+  position: fixed;
+  width: 480px;
+  height: 480px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(156,77,255,.22), transparent 64%);
+  filter: blur(8px);
+  transform: translate(-50%, -50%);
+  opacity: .9;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  max-width: calc(var(--max) + 48px);
+  margin: 0 auto;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(20px);
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 10px 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 999px;
+  background: rgba(5,6,12,.42);
+  box-shadow: 0 24px 80px rgba(0,0,0,.24);
+  z-index: -1;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--purple), var(--pink), var(--gold));
+  box-shadow: 0 0 34px rgba(255, 79, 163, .45);
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.brand strong { display: block; font-size: 14px; }
+.brand small { display: block; font-size: 8px; color: var(--muted); letter-spacing: .36em; margin-top: 3px; }
+.nav { display: flex; align-items: center; gap: 34px; font-size: 14px; color: rgba(248,243,234,.82); }
+.nav a { transition: color .25s ease, text-shadow .25s ease; }
+.nav a:hover { color: #fff; text-shadow: 0 0 18px rgba(255,255,255,.48); }
+.header-cta, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  min-height: 52px;
+  padding: 0 24px;
+  font-weight: 700;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.header-cta {
+  background: linear-gradient(135deg, rgba(247,191,91,.18), rgba(156,77,255,.08));
+  border-color: rgba(247,191,91,.44);
+  box-shadow: 0 0 34px rgba(247,191,91,.1);
+}
+.header-cta:hover, .btn:hover { transform: translateY(-3px); }
+.menu-toggle { display: none; }
+
+.section-shell {
+  width: min(var(--max), calc(100% - 48px));
+  margin: 0 auto;
+}
+.hero {
+  min-height: calc(100svh - 96px);
+  display: grid;
+  grid-template-columns: .86fr 1.14fr;
+  gap: 44px;
+  align-items: center;
+  padding: 70px 0 46px;
+}
+.eyebrow, .section-heading span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  border: 1px solid rgba(156,77,255,.32);
+  background: rgba(156,77,255,.12);
+  color: #ead9ff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+h1, h2, h3, p { margin-top: 0; }
+h1 {
+  margin: 22px 0 22px;
+  font-size: clamp(54px, 6.4vw, 106px);
+  line-height: .92;
+  letter-spacing: -.075em;
+  max-width: 820px;
+  text-wrap: balance;
+}
+h1::first-letter { color: var(--gold); }
+.lead {
+  color: var(--muted);
+  font-size: clamp(18px, 1.35vw, 24px);
+  line-height: 1.62;
+  max-width: 690px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin: 34px 0 28px; }
+.btn.primary { background: linear-gradient(135deg, var(--gold), #ffe39d); color: #14100a; border: none; box-shadow: 0 14px 44px rgba(247,191,91,.34); }
+.btn.ghost { background: rgba(255,255,255,.04); }
+.btn.gold { background: rgba(247,191,91,.12); border-color: rgba(247,191,91,.62); color: #ffe1a0; box-shadow: 0 0 40px rgba(247,191,91,.16); }
+.btn.full { width: 100%; margin-top: 18px; }
+.hero-points { display: flex; flex-wrap: wrap; gap: 24px; color: rgba(248,243,234,.74); font-size: 14px; }
+
+.hero-stage {
+  position: relative;
+  min-height: 680px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(8px);
+  animation: float 7s ease-in-out infinite alternate;
+}
+.orb-a {
+  width: 360px;
+  height: 360px;
+  right: 14%;
+  top: 12%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.28), rgba(156,77,255,.2) 35%, transparent 66%);
+  box-shadow: 0 0 120px rgba(156,77,255,.2);
+}
+.orb-b {
+  width: 220px;
+  height: 220px;
+  left: 14%;
+  bottom: 8%;
+  animation-delay: -2s;
+  background: radial-gradient(circle, rgba(247,191,91,.26), transparent 68%);
+}
+.floating-panel {
+  position: absolute;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(145deg, rgba(18,20,38,.86), rgba(4,5,11,.66));
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(20px);
+  border-radius: 26px;
+  padding: 18px;
+  transform-style: preserve-3d;
+  animation: drift 7.5s ease-in-out infinite alternate;
+}
+.panel-menu { width: 360px; left: 2%; top: 14%; transform: rotateY(-18deg) rotateX(9deg) rotateZ(-3deg); }
+.panel-shop { width: 410px; right: 0; top: 4%; transform: rotateY(17deg) rotateX(8deg) rotateZ(4deg); animation-delay: -1.8s; }
+.panel-beauty { width: 480px; left: 26%; bottom: 10%; transform: rotateY(-5deg) rotateX(10deg); animation-delay: -3s; }
+.panel-pill {
+  position: absolute;
+  left: 28px;
+  top: -17px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--purple), #6b37e8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 30px rgba(156,77,255,.4);
+}
+.panel-pill.blue { background: linear-gradient(135deg, #2b77ff, #65c7ff); }
+.panel-pill.pink { background: linear-gradient(135deg, #ff4fa3, #aa4dff); }
+.mock-browser {
+  min-height: 250px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: radial-gradient(circle at 70% 20%, rgba(156,77,255,.22), transparent 36%), rgba(0,0,0,.32);
+  overflow: hidden;
+  padding: 18px;
+  position: relative;
+}
+.mock-browser::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,.08), transparent);
+  transform: translateX(-100%);
+  animation: shine 6s ease-in-out infinite;
+}
+.browser-dots { display: flex; gap: 6px; margin-bottom: 18px; }
+.browser-dots i { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.32); }
+.menu-preview { display: grid; grid-template-columns: 1fr 115px; gap: 18px; align-items: center; }
+.menu-preview small, .product-card-3d small, .beauty-preview small { color: var(--gold); letter-spacing: .18em; }
+.menu-preview h3, .product-card-3d h3, .beauty-preview h3 { font-size: 28px; line-height: 1; margin: 8px 0 16px; }
+.menu-preview ul { list-style: none; padding: 0; margin: 0; color: rgba(248,243,234,.72); }
+.menu-preview li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.qr-box { aspect-ratio: 1; border-radius: 18px; background: #fff; padding: 13px; box-shadow: 0 0 34px rgba(255,255,255,.24); }
+.qr-box span { display: block; width: 100%; height: 100%; background:
+  linear-gradient(90deg, #111 12%, transparent 12% 24%, #111 24% 38%, transparent 38% 52%, #111 52% 65%, transparent 65% 76%, #111 76%),
+  linear-gradient(#111 12%, transparent 12% 24%, #111 24% 38%, transparent 38% 52%, #111 52% 65%, transparent 65% 76%, #111 76%);
+  background-size: 30px 30px;
+  mix-blend-mode: multiply;
+}
+.product-card-3d { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center; }
+.bottle {
+  height: 210px;
+  border-radius: 38px 38px 18px 18px;
+  background: linear-gradient(90deg, #130b10, #5e2c54 35%, #141827 70%, #04050a), linear-gradient(180deg, #ffffff, transparent);
+  box-shadow: inset 18px 0 30px rgba(255,255,255,.16), inset -18px 0 34px rgba(0,0,0,.7), 0 34px 60px rgba(255,79,163,.2);
+  position: relative;
+}
+.bottle::before { content: ""; position: absolute; width: 70px; height: 34px; top: -30px; left: 40px; border-radius: 12px 12px 4px 4px; background: linear-gradient(90deg, #ffe1a0, #7d5a28); }
+.bottle::after { content: "LUX"; position: absolute; inset: auto 22px 38px; border: 1px solid rgba(247,191,91,.44); border-radius: 14px; padding: 18px 0; text-align: center; color: var(--gold); letter-spacing: .2em; font-weight: 800; }
+.product-card-3d p { color: var(--muted); }
+.beauty-preview { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; }
+.face-abstract {
+  height: 220px;
+  border-radius: 40px;
+  background: radial-gradient(circle at 58% 34%, rgba(255, 226, 196, .95) 0 16%, transparent 17%),
+              radial-gradient(circle at 52% 45%, rgba(255,170,185,.75) 0 24%, transparent 25%),
+              linear-gradient(145deg, rgba(255,79,163,.52), rgba(20,10,30,.4)),
+              radial-gradient(circle at 32% 40%, rgba(255,255,255,.5), transparent 20%);
+  box-shadow: inset 0 0 60px rgba(255,255,255,.1), 0 30px 60px rgba(255,79,163,.18);
+  position: relative;
+  overflow: hidden;
+}
+.face-abstract::after { content: ""; position: absolute; width: 94px; height: 240px; right: 10px; top: -15px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.76)); border-radius: 999px; transform: rotate(12deg); }
+.beauty-preview button { background: linear-gradient(135deg, var(--pink), var(--gold)); border: none; padding: 12px 17px; border-radius: 999px; color: #170c11; font-weight: 900; }
+.device-badge {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  width: 230px;
+  padding: 20px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(5,6,12,.65);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+.device-badge span { display: block; color: var(--muted); margin: 6px 0 14px; }
+.device-icons { display: flex; gap: 12px; }
+.device-icons i { height: 34px; border: 1px solid rgba(255,255,255,.24); border-radius: 8px; }
+.device-icons i:nth-child(1){ width: 48px; }
+.device-icons i:nth-child(2){ width: 26px; }
+.device-icons i:nth-child(3){ width: 18px; }
+
+.section-heading { text-align: center; margin: 34px auto 34px; }
+.section-heading h2 {
+  margin: 16px auto 0;
+  max-width: 850px;
+  font-size: clamp(32px, 3vw, 54px);
+  line-height: 1.05;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.services, .work, .packages, .process { padding: 70px 0; }
+.service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.service-card, .package-card, .contact, .process-line {
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, rgba(20,22,40,.68), rgba(5,6,12,.72));
+  box-shadow: 0 34px 90px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius);
+}
+.service-card {
+  min-height: 360px;
+  padding: 34px;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+.service-card::before, .package-card::before, .work-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%), rgba(255,255,255,.16), transparent 34%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+.service-card:hover::before, .package-card:hover::before, .work-card:hover::before { opacity: 1; }
+.icon-box {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  font-size: 28px;
+  margin-bottom: 26px;
+  box-shadow: 0 0 36px rgba(156,77,255,.28);
+}
+.icon-box.purple { background: rgba(156,77,255,.18); color: #d9beff; border: 1px solid rgba(156,77,255,.4); }
+.icon-box.blue { background: rgba(77,147,255,.18); color: #b6d4ff; border: 1px solid rgba(77,147,255,.4); }
+.icon-box.gold { background: rgba(247,191,91,.18); color: #ffe1a0; border: 1px solid rgba(247,191,91,.4); }
+.service-card h3 { font-size: 30px; margin-bottom: 12px; }
+.service-card p, .package-card p, .contact p { color: var(--muted); line-height: 1.65; }
+ul { padding-left: 0; list-style: none; }
+.service-card li, .package-card li { color: rgba(248,243,234,.78); margin: 12px 0; display: flex; gap: 10px; align-items: baseline; }
+.service-card li::before, .package-card li::before { content: "✓"; color: var(--gold); }
+.card-link { position: absolute; left: 34px; right: 34px; bottom: 30px; display: flex; justify-content: space-between; color: #fff; border-top: 1px solid rgba(255,255,255,.1); padding-top: 18px; font-weight: 800; }
+.work-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.work-card { position: relative; min-height: 300px; border: 1px solid var(--line); background: rgba(8,10,18,.72); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.26); }
+.work-art { height: 230px; position: relative; overflow: hidden; }
+.work-art::before { content: ""; position: absolute; inset: -20%; filter: blur(0); }
+.food-art::before { background: radial-gradient(circle at 42% 48%, #ffb35c 0 4%, transparent 5%), radial-gradient(circle at 60% 50%, #2ce28c 0 4%, transparent 5%), radial-gradient(circle at 50% 54%, #ce5c39 0 18%, transparent 19%), linear-gradient(135deg, #27140a, #05070d 65%); }
+.beauty-art::before { background: radial-gradient(circle at 58% 40%, #ffd0bd 0 17%, transparent 18%), radial-gradient(circle at 38% 56%, #ff78ba 0 16%, transparent 17%), linear-gradient(135deg, #291225, #090a12 70%); }
+.shop-art::before { background: radial-gradient(circle at 50% 34%, rgba(255,255,255,.7), transparent 7%), linear-gradient(90deg, transparent 20%, rgba(247,191,91,.45) 21% 32%, transparent 34%), linear-gradient(135deg, #100914, #1b2240 60%, #05060c); }
+.luxury-art::before { background: radial-gradient(circle at 52% 42%, #f7bf5b 0 4%, transparent 5%), conic-gradient(from 120deg, rgba(247,191,91,.05), rgba(247,191,91,.8), rgba(255,255,255,.25), rgba(247,191,91,.05)), linear-gradient(135deg, #05060c, #160f07); }
+.work-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(5,6,12,.78)); }
+.work-info { position: absolute; left: 18px; right: 18px; bottom: 16px; display: grid; gap: 5px; z-index: 2; }
+.work-info span { color: var(--muted); font-size: 13px; }
+.package-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+.package-card { position: relative; overflow: hidden; padding: 34px; }
+.package-top { display: flex; justify-content: space-between; align-items: start; gap: 18px; }
+.package-top h3 { font-size: 34px; margin: 0; }
+.package-top strong { font-size: 36px; color: var(--gold); }
+.package-card.featured { border-color: rgba(255,79,163,.68); transform: translateY(-16px); box-shadow: 0 40px 110px rgba(255,79,163,.12), inset 0 0 0 1px rgba(156,77,255,.28); }
+.package-card.gold-card { border-color: rgba(247,191,91,.58); box-shadow: 0 40px 110px rgba(247,191,91,.12); }
+.popular { position: absolute; top: 16px; right: 24px; padding: 7px 14px; border-radius: 999px; background: linear-gradient(135deg, var(--pink), var(--purple)); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; }
+.process-line { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; overflow: hidden; }
+.step { position: relative; padding: 34px; min-height: 180px; }
+.step + .step { border-left: 1px solid rgba(255,255,255,.1); }
+.step span { color: var(--gold); font-weight: 900; letter-spacing: .18em; }
+.step b { display: block; font-size: 24px; margin: 14px 0 8px; }
+.step p { color: var(--muted); line-height: 1.55; margin: 0; }
+.contact { margin-top: 50px; margin-bottom: 30px; padding: 44px; display: grid; grid-template-columns: .85fr 1.15fr; gap: 34px; align-items: center; position: relative; overflow: hidden; }
+.contact::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 14% 18%, rgba(156,77,255,.28), transparent 34%), radial-gradient(circle at 82% 58%, rgba(247,191,91,.16), transparent 30%); pointer-events: none; }
+.contact > * { position: relative; z-index: 1; }
+.contact h2 { font-size: clamp(36px, 4vw, 70px); line-height: .98; letter-spacing: -.06em; margin: 16px 0; }
+.contact-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.contact-cards a { min-height: 130px; border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 22px; background: rgba(0,0,0,.22); display: grid; gap: 8px; transition: transform .25s ease, border-color .25s ease; }
+.contact-cards a:hover { transform: translateY(-4px); border-color: rgba(247,191,91,.48); }
+.contact-cards span { font-size: 28px; color: var(--gold); }
+.contact-cards small { color: var(--muted); }
+.footer { max-width: calc(var(--max) + 48px); margin: 0 auto; padding: 26px 24px 46px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); }
+.to-top { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.9,.2,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+@keyframes float { to { transform: translate3d(20px, -20px, 0) scale(1.05); } }
+@keyframes drift { to { translate: 0 -22px; } }
+@keyframes shine { 0%, 45% { transform: translateX(-120%) rotate(10deg); } 75%, 100% { transform: translateX(120%) rotate(10deg); } }
+
+@media (max-width: 1120px) {
+  .hero { grid-template-columns: 1fr; padding-top: 46px; }
+  .hero-stage { min-height: 650px; }
+  .service-grid, .package-grid, .contact { grid-template-columns: 1fr; }
+  .work-grid { grid-template-columns: repeat(2, 1fr); }
+  .package-card.featured { transform: none; }
+  .process-line { grid-template-columns: repeat(2, 1fr); }
+  .step:nth-child(3) { border-left: 0; border-top: 1px solid rgba(255,255,255,.1); }
+  .step:nth-child(4) { border-top: 1px solid rgba(255,255,255,.1); }
+}
+@media (max-width: 820px) {
+  .site-header::before { inset: 8px 12px; border-radius: 24px; }
+  .nav, .header-cta { display: none; }
+  .menu-toggle { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #fff; font-size: 22px; }
+  body.nav-open .nav { display: flex; position: fixed; left: 24px; right: 24px; top: 86px; padding: 22px; border: 1px solid rgba(255,255,255,.12); border-radius: 24px; background: rgba(5,6,12,.94); backdrop-filter: blur(20px); flex-direction: column; align-items: stretch; z-index: 30; }
+  body.nav-open .nav a { padding: 12px; }
+  .section-shell { width: min(100% - 28px, var(--max)); }
+  h1 { font-size: clamp(46px, 14vw, 72px); }
+  .hero-stage { min-height: 720px; transform: scale(.88); transform-origin: top center; margin-bottom: -70px; }
+  .panel-menu { left: 0; width: 330px; }
+  .panel-shop { right: -20px; width: 340px; top: 32%; }
+  .panel-beauty { left: 0; bottom: 7%; width: 370px; }
+  .beauty-preview, .product-card-3d { grid-template-columns: 1fr; }
+  .face-abstract, .bottle { display: none; }
+  .device-badge { display: none; }
+  .work-grid, .contact-cards, .process-line { grid-template-columns: 1fr; }
+  .step + .step, .step:nth-child(3), .step:nth-child(4) { border-left: 0; border-top: 1px solid rgba(255,255,255,.1); }
+  .footer { flex-direction: column; gap: 18px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <canvas id="auroraCanvas" aria-hidden="true"></canvas>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="PIXORA Studio početna">
+      <span class="brand-mark">P</span>
+      <span>
+        <strong>PIXORA</strong>
+        <small>digital studio</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Glavna navigacija">
+      <a href="#services">Usluge</a>
+      <a href="#work">Radovi</a>
+      <a href="#packages">Paketi</a>
+      <a href="#process">Proces</a>
+      <a href="#contact">Kontakt</a>
+    </nav>
+    <a class="header-cta" href="#contact">Zatraži ponudu <span>↗</span></a>
+    <button class="menu-toggle" type="button" aria-label="Otvori meni">☰</button>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">Premium digital studio</p>
+        <h1>Digitalna rešenja koja ostavljaju utisak.</h1>
+        <p class="lead">Pravimo QR menije, brend shop sajtove i sajtove za uslužne biznise — sa fokusom na premium dizajn, funkcionalnost i wow efekat.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#services">Pogledaj usluge <span>→</span></a>
+          <a class="btn ghost" href="#contact">Kontaktiraj nas <span>→</span></a>
+        </div>
+        <div class="hero-points" aria-label="Prednosti">
+          <span>◆ Premium dizajn</span>
+          <span>⚡ Brza izrada</span>
+          <span>◎ Fokus na prodaju</span>
+        </div>
+      </div>
+
+      <div class="hero-stage reveal" aria-label="3D prikaz usluga">
+        <div class="orb orb-a"></div>
+        <div class="orb orb-b"></div>
+        <div class="floating-panel panel-menu">
+          <span class="panel-pill">QR meniji</span>
+          <div class="mock-browser">
+            <div class="browser-dots"><i></i><i></i><i></i></div>
+            <div class="menu-preview">
+              <div>
+                <small>BISTRO LUNA</small>
+                <h3>Digitalni meni</h3>
+                <ul>
+                  <li>Predjela</li>
+                  <li>Glavna jela</li>
+                  <li>Pića</li>
+                  <li>Dezerti</li>
+                </ul>
+              </div>
+              <div class="qr-box"><span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-panel panel-shop">
+          <span class="panel-pill blue">Brand & Shop</span>
+          <div class="mock-browser shop-browser">
+            <div class="browser-dots"><i></i><i></i><i></i></div>
+            <div class="product-card-3d">
+              <div class="bottle"></div>
+              <div>
+                <small>LUXORA</small>
+                <h3>Novo. Luksuzno. Tvoje.</h3>
+                <p>Online katalog i prodaja.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-panel panel-beauty">
+          <span class="panel-pill pink">Beauty & Service</span>
+          <div class="mock-browser beauty-browser">
+            <div class="browser-dots"><i></i><i></i><i></i></div>
+            <div class="beauty-preview">
+              <div class="face-abstract"></div>
+              <div>
+                <small>GLAM STUDIO</small>
+                <h3>Istakni svoju priču.</h3>
+                <button>Zakaži termin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="device-badge">
+          <b>Responsivno</b>
+          <span>računar · tablet · telefon</span>
+          <div class="device-icons"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="section-shell services">
+      <div class="section-heading reveal">
+        <span>Šta radimo</span>
+        <h2>Tri jasne usluge za lokale, brendove i uslužne biznise.</h2>
+      </div>
+      <div class="service-grid">
+        <article class="service-card reveal tilt-card">
+          <div class="icon-box purple">▦</div>
+          <h3>QR Meniji</h3>
+          <p>Digitalni meniji za restorane, kafiće, barove i lounge prostore.</p>
+          <ul>
+            <li>Brzo ažuriranje jela i cena</li>
+            <li>Više jezika i QR pristup</li>
+            <li>Popup kartice, galerije i akcije</li>
+          </ul>
+          <a href="#contact" class="card-link">Zatraži demo →</a>
+        </article>
+        <article class="service-card reveal tilt-card">
+          <div class="icon-box blue">⌘</div>
+          <h3>Brend & Shop sajtovi</h3>
+          <p>Sajtovi za proizvode, kataloge, kolekcije i online prodaju.</p>
+          <ul>
+            <li>Katalog proizvoda</li>
+            <li>Porudžbine preko forme/WhatsApp-a</li>
+            <li>Kasnije puna e-commerce nadogradnja</li>
+          </ul>
+          <a href="#contact" class="card-link">Pokreni brend →</a>
+        </article>
+        <article class="service-card reveal tilt-card">
+          <div class="icon-box gold">✦</div>
+          <h3>Beauty & Service sajtovi</h3>
+          <p>Sajtovi za šminku, nokte, trepavice, salone i druge usluge.</p>
+          <ul>
+            <li>Cenovnik i paketi usluga</li>
+            <li>Galerija radova</li>
+            <li>Online zakazivanje / kontakt</li>
+          </ul>
+          <a href="#contact" class="card-link">Predstavi usluge →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="work" class="section-shell work">
+      <div class="section-heading reveal">
+        <span>Portfolio pravci</span>
+        <h2>Šta možemo da napravimo.</h2>
+      </div>
+      <div class="work-grid">
+        <article class="work-card reveal">
+          <div class="work-art food-art"></div>
+          <div class="work-info"><b>Restoran & QR meni</b><span>Digitalni meni · više jezika</span></div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-art beauty-art"></div>
+          <div class="work-info"><b>Premium beauty studio</b><span>Usluge · galerija · zakazivanje</span></div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-art shop-art"></div>
+          <div class="work-info"><b>Brend katalog & shop</b><span>Proizvodi · porudžbine</span></div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-art luxury-art"></div>
+          <div class="work-info"><b>Luxury landing page</b><span>3D osećaj · premium animacije</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="packages" class="section-shell packages">
+      <div class="section-heading reveal">
+        <span>Paketi</span>
+        <h2>Jasna ponuda za različite nivoe nastupa.</h2>
+      </div>
+      <div class="package-grid">
+        <article class="package-card reveal">
+          <div class="package-top"><h3>Basic</h3><strong>€299</strong></div>
+          <p>Za brz i čist početak.</p>
+          <ul>
+            <li>Do 5 stranica/sekcija</li>
+            <li>Responsivan dizajn</li>
+            <li>Kontakt forma</li>
+            <li>Osnovna SEO podešavanja</li>
+            <li>1 krug izmena</li>
+          </ul>
+          <a href="#contact" class="btn ghost full">Izaberi paket</a>
+        </article>
+        <article class="package-card featured reveal">
+          <span class="popular">Najpopularnije</span>
+          <div class="package-top"><h3>Pro</h3><strong>€599</strong></div>
+          <p>Za ozbiljan nastup i rast.</p>
+          <ul>
+            <li>Do 10 stranica/sekcija</li>
+            <li>Premium dizajn</li>
+            <li>CMS / lako uređivanje sadržaja</li>
+            <li>Osnovna SEO + brzina</li>
+            <li>2 kruga izmena</li>
+            <li>Integracije: Instagram, Google, WhatsApp</li>
+          </ul>
+          <a href="#contact" class="btn primary full">Izaberi paket</a>
+        </article>
+        <article class="package-card gold-card reveal">
+          <div class="package-top"><h3>Premium 3D</h3><strong>€999+</strong></div>
+          <p>Za brendove koji žele wow efekat.</p>
+          <ul>
+            <li>Neograničen broj stranica po dogovoru</li>
+            <li>3D/animacije i interaktivni hero</li>
+            <li>E-commerce / zakazivanje</li>
+            <li>Napredna SEO optimizacija</li>
+            <li>Prioritetna podrška</li>
+            <li>3 kruga izmena</li>
+          </ul>
+          <a href="#contact" class="btn gold full">Zatraži premium ponudu</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="process" class="section-shell process">
+      <div class="section-heading reveal">
+        <span>Proces</span>
+        <h2>Kako radimo.</h2>
+      </div>
+      <div class="process-line reveal">
+        <div class="step"><span>01</span><b>Ideja</b><p>Slušamo cilj i pretvaramo ga u jasan plan.</p></div>
+        <div class="step"><span>02</span><b>Dizajn</b><p>Kreiramo pravac koji predstavlja brend.</p></div>
+        <div class="step"><span>03</span><b>Izrada</b><p>Razvijamo brzo, funkcionalno i sigurno rešenje.</p></div>
+        <div class="step"><span>04</span><b>Objava</b><p>Testiramo, optimizujemo i puštamo sajt uživo.</p></div>
+      </div>
+    </section>
+
+    <section id="contact" class="section-shell contact reveal">
+      <div>
+        <p class="eyebrow">Pokrenimo vaš digitalni nastup</p>
+        <h2>Hajde da napravimo nešto što će ljudi pamtiti.</h2>
+        <p>Pišite nam za ponudu, demo ili potpuno novo digitalno iskustvo za vaš biznis.</p>
+      </div>
+      <div class="contact-cards">
+        <a href="https://instagram.com/" target="_blank" rel="noreferrer"><span>◎</span><b>Instagram</b><small>@pixora.studio</small></a>
+        <a href="mailto:hello@pixora.studio"><span>✉</span><b>Email</b><small>hello@pixora.studio</small></a>
+        <a href="https://wa.me/381641234567" target="_blank" rel="noreferrer"><span>☏</span><b>WhatsApp</b><small>+381 64 123 4567</small></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="#top"><span class="brand-mark">P</span><span><strong>PIXORA</strong><small>digital studio</small></span></a>
+    <p>© 2026 PIXORA Studio. Sva prava zadržana.</p>
+    <a class="to-top" href="#top" aria-label="Nazad na vrh">↑</a>
+  </footer>
+
+  <script>
+const body = document.body;
+const menuToggle = document.querySelector('.menu-toggle');
+const navLinks = document.querySelectorAll('.nav a');
+
+menuToggle?.addEventListener('click', () => body.classList.toggle('nav-open'));
+navLinks.forEach(link => link.addEventListener('click', () => body.classList.remove('nav-open')));
+
+const glow = document.querySelector('.cursor-glow');
+window.addEventListener('pointermove', (event) => {
+  if (!glow) return;
+  glow.style.left = `${event.clientX}px`;
+  glow.style.top = `${event.clientY}px`;
+});
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.14 });
+
+document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+document.querySelectorAll('.tilt-card, .package-card, .work-card').forEach((card) => {
+  card.addEventListener('pointermove', (event) => {
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const rotateY = ((x / rect.width) - 0.5) * 8;
+    const rotateX = ((y / rect.height) - 0.5) * -8;
+    card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+    card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+    if (card.classList.contains('tilt-card')) {
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+    }
+  });
+  card.addEventListener('pointerleave', () => {
+    card.style.transform = '';
+  });
+});
+
+const canvas = document.getElementById('auroraCanvas');
+const ctx = canvas?.getContext('2d');
+let particles = [];
+let width = 0;
+let height = 0;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resizeCanvas() {
+  if (!canvas || !ctx) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const amount = Math.min(120, Math.max(55, Math.floor(width / 14)));
+  particles = Array.from({ length: amount }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 2.2 + 0.4,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: (Math.random() - 0.5) * 0.28,
+    hue: Math.random() > 0.55 ? 282 : 40,
+    alpha: Math.random() * 0.52 + 0.12
+  }));
+}
+
+function draw() {
+  if (!canvas || !ctx) return;
+  ctx.clearRect(0, 0, width, height);
+  const gradient = ctx.createRadialGradient(width * 0.68, height * 0.18, 0, width * 0.68, height * 0.18, width * 0.55);
+  gradient.addColorStop(0, 'rgba(156, 77, 255, .12)');
+  gradient.addColorStop(0.44, 'rgba(255, 79, 163, .045)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  particles.forEach((p, index) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < -20) p.x = width + 20;
+    if (p.x > width + 20) p.x = -20;
+    if (p.y < -20) p.y = height + 20;
+    if (p.y > height + 20) p.y = -20;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${p.hue}, 95%, 70%, ${p.alpha})`;
+    ctx.shadowColor = `hsla(${p.hue}, 95%, 70%, .65)`;
+    ctx.shadowBlur = 15;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    for (let j = index + 1; j < particles.length; j++) {
+      const q = particles[j];
+      const dx = p.x - q.x;
+      const dy = p.y - q.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 105) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(255,255,255,${(1 - dist / 105) * 0.06})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  });
+
+  if (!prefersReducedMotion) requestAnimationFrame(draw);
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+if (!prefersReducedMotion) draw();
+else draw();
+
+</script>
+</body>
+</html>
